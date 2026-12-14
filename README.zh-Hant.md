@@ -2,9 +2,16 @@
 
 [简体中文](README.md)　·　**繁體中文**　·　[日本語](README.ja.md)　·　[English](README.en.md)
 
-# 《空戰奇兵8 希孚之翼》飛行動作圖解
+**《空戰奇兵8 希孚之翼》飛行動作圖解**
 
 **[打開互動網頁 ↗](https://dddddassas.github.io/ac8-flight/?lang=zh-Hant)**　 ·　 [下載影片](https://dddddassas.github.io/ac8-flight/demo.zh-Hant.mp4)
+
+<p align="center">
+  <a href="https://dddddassas.github.io/ac8-flight/?lang=zh-Hant&amp;move=8"><img src="assets/gallery/8-zh-Hant.png" alt="眼鏡蛇" width="49%"></a>
+  <a href="https://dddddassas.github.io/ac8-flight/?lang=zh-Hant&amp;move=9"><img src="assets/gallery/9-zh-Hant.png" alt="庫爾比特" width="49%"></a><br>
+  <a href="https://dddddassas.github.io/ac8-flight/?lang=zh-Hant&amp;move=5"><img src="assets/gallery/5-zh-Hant.png" alt="英麥曼迴旋" width="49%"></a>
+  <a href="https://dddddassas.github.io/ac8-flight/?lang=zh-Hant&amp;move=6"><img src="assets/gallery/6-zh-Hant.png" alt="破 S" width="49%"></a>
+</p>
 
 我剛接觸空戰遊戲，最初純粹是好奇，飛機到底有多少種飛法？
 
@@ -22,10 +29,12 @@
 
 希望看到這裏的同好，也來一起補充、指正。
 
----
+<hr>
 
 內地玩家常叫《皇牌空戰8》，這裏採用[官方中文名稱《空戰奇兵8 希孚之翼》](https://store.steampowered.com/app/2288340/?l=tchinese)。
 
 玩家自製，非官方。落葉飄只示範外觀，我還沒找到在本作中能穩定重現的依據。
 
 [留言回饋 ↗](https://github.com/dddddassas/ac8-flight/issues/new)
+
+Powered by GPT-6.3 Astra & XYG.

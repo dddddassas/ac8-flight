@@ -157,7 +157,7 @@ function applyLanguage(value){
   try{localStorage.setItem(langKey,lang)}catch{}
   bindings.forEach(update=>update());
   const game=tr('空战奇兵8 希孚之翼');
-  document.querySelector('main small').textContent=game+'　/　'+(isPair?tr('过失速机动')+'　·　':'')+'宇间格物';
+  document.querySelector('main small').textContent=game+(isPair?'　/　'+tr('过失速机动'):'');
   const caption=isVideo?tr('机头朝上，飞机往哪飞？'):isPair?tr('眼镜蛇')+' & '+tr('后空翻'):tr('飞行动作图解');
   document.title=caption+' | '+game;
   document.querySelector('meta[name="description"]').content=game+' · '+(isVideo?tr('四个飞行动作的无声字幕动画'):isPair?tr('同样抬头，怎么就翻过去了？'):[

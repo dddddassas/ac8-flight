@@ -20,10 +20,11 @@ header{flex-wrap:wrap}.pitch{display:flex;align-items:center;gap:8px;font-size:1
 @media(max-width:1040px){.purpose{grid-template-columns:1fr auto;gap:5px;padding:9px 12px}#purposeTag small{display:inline;margin-right:8px}#caseText{grid-column:1/-1;grid-row:2;border:0;padding:0;font-size:14px}#effect{font-size:13px}#compare{font-size:12px;padding:4px 7px}}
 @media(max-width:600px){.switch button{padding:5px 2px;white-space:nowrap}.switch button:last-child{flex:1.45}.line{display:grid;grid-template-columns:minmax(0,1fr) auto}.line>div:first-child{display:contents}.line #keys{grid-area:1/2/3/3}.line #action{grid-row:2}.line #effect{grid-column:1/-1}#purposeTag{font-size:14px}#purposeTag small{display:none}.legend{font-size:10px}.entry .en{font-size:11px}}
 </style>
+<link rel="icon" href="assets/ac8-flight.png">
 <link rel="stylesheet" href="locales/ui.css">
 
 <main>
-<header><svg viewBox="0 0 40 40" fill="#67e5cf"><path d="M3 25L37 3 24 37 18 24 31 10 14 22Z"/></svg><b>飞行动作图解</b><small>空战奇兵8 希孚之翼　/　宇间格物</small><div class="spacer"></div><a class="link" href="demo.html">24 秒演示</a><a class="link" href="flight-pair.html">双机对照</a><label class="pitch">俯仰<select id="pitch"><option value="reverse">反向　↑ 抬头　↓ 低头</option><option value="normal">标准　↓ 抬头　↑ 低头</option></select></label><select id="pad" aria-label="手柄"><option>PS5</option><option>Xbox</option></select></header>
+<header><div class="identity"><img class="project-logo" src="assets/ac8-flight.png" width="52" height="52" alt="宇间格物 · AC8 FLIGHT"><div><b>飞行动作图解</b><small>空战奇兵8 希孚之翼　/　宇间格物</small></div></div><a class="repo-link" href="https://github.com/dddddassas/ac8-flight" target="_blank" rel="noopener">GitHub ↗</a><div class="spacer"></div><a class="link" href="demo.html">24 秒演示</a><a class="link" href="flight-pair.html">双机对照</a><label class="pitch">俯仰<select id="pitch"><option value="reverse">反向　↑ 抬头　↓ 低头</option><option value="normal">标准　↓ 抬头　↑ 低头</option></select></label><select id="pad" aria-label="手柄"><option>PS5</option><option>Xbox</option></select></header>
 <section><aside></aside><div>
 <div id="mobile"><button id="left" aria-label="上一招">‹</button><select id="list" aria-label="选择动作"></select><button id="right" aria-label="下一招">›</button></div>
 <div class="bar"><div><h1></h1><p id="hint"></p></div><div class="switch"><button>推荐</button><button>侧面</button><button>后方</button><button>俯视</button><button title="放大并置中飞机，切换动作时保留">放大跟机</button></div></div>
@@ -37,7 +38,11 @@ header{flex-wrap:wrap}.pitch{display:flex;align-items:center;gap:8px;font-size:1
 <p>亮起的键代表按住，圆点是左摇杆。采用 Expert 操控。<span id="mapping"></span>图中只标主要输入，微调及动作时间依机型而变。连播会从当前一招开始循环全部 13 招。</p>
 <p>PSM 是过失速机动的统称。500 km/h 以下是游戏攻略的触发提示，并非真机的失速速度。现实失速取决于迎角等因素。动画以原创机体及简化路径解释动作，箭头只表示方向，距离、速度及时间均不按比例。现实部分只解释用途和物理限制，不作飞行训练。</p>
 <p>「基本操控」按官方 Expert 操作原理组合，并非游戏另设的招式。「攻略示范」有第 8 代操作资料。「玩家变化」及「概念示意」会标明未确认的细节。来源可在每招下方开启。</p>
-</details></div></section></main>
+</details>
+<div class="gallery"></div>
+</div></section>
+<div class="credits"><a href="https://github.com/dddddassas/ac8-flight" target="_blank" rel="noopener">github.com/dddddassas/ac8-flight</a><span lang="en">Powered by GPT-6.3 Astra &amp; XYG.</span></div>
+</main>
 <script src="locales/ui.js"></script>
 <script src="locales/pitch.js"></script>
 <script src="locales/zh-CN.js"></script>
@@ -166,6 +171,21 @@ const refs=[
 let data;
 function loadMoves(){
 data=window.flightMoves[lang];
+const previews=[8,9,5,6].map(number=>{
+  const button=document.createElement('button');
+  const image=new Image();
+  image.alt=data[number-1].name;
+  image.loading='lazy';
+  image.src='assets/gallery/'+number+'-'+lang+'.png';
+  button.append(image);
+  button.onclick=()=>{
+    select(number-1);
+    document.querySelector('.bar').scrollIntoView({block:'start'});
+    document.querySelector('#play').focus({preventScroll:true});
+  };
+  return button;
+});
+$('.gallery').replaceChildren(...previews);
 $('aside').replaceChildren();
 $('#list').replaceChildren();
 $('#effect').dataset.label=tr('目的');
