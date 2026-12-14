@@ -4,7 +4,7 @@
 
 # ACE COMBAT 8: WINGS OF THEVE · A visual guide to 13 manoeuvres
 
-**[Open the interactive guide ↗](https://dddddassas.github.io/ac8-flight/)**　 ·　 [Watch the 24-second demo](https://dddddassas.github.io/ac8-flight/demo.html)　 ·　 [Compare two moves](https://dddddassas.github.io/ac8-flight/flight-pair.html)　 ·　 [Download MP4](https://dddddassas.github.io/ac8-flight/demo.mp4)
+**[Open the interactive guide ↗](https://dddddassas.github.io/ac8-flight/)**　 ·　 [Download MP4](https://dddddassas.github.io/ac8-flight/demo.mp4)
 
 I was playing ACE COMBAT 8: WINGS OF THEVE and wanted to know what moves the tutorial had left out.
 
