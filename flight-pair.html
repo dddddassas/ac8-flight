@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="王牌空战8玩家自制飞行动作图解。13 个动作，能慢放、逐帧、换视角，支持正反向摇杆。动画仅作游戏示意。"><title>飞行慢镜｜眼镜蛇与后空翻</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07131f;color:#edf6fd;font:16px/1.5 "Microsoft YaHei",sans-serif}main{width:min(1050px,96%);margin:2vh auto}header,nav,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}small,footer{font-size:13px;color:#a9c0d4}h1{font-size:clamp(21px,3vw,32px);margin:0 0 8px}button,select,a{font:inherit;color:inherit;border-radius:9px;border:1px solid #385368;background:#14293b;padding:7px 13px;cursor:pointer;text-decoration:none}button:hover,a:hover{background:#235171}article{background:linear-gradient(155deg,#102336,#122d42);border:1px solid #29465d;border-radius:15px;overflow:hidden;margin:10px 0;position:relative}canvas{display:block;width:100%;height:clamp(155px,24vh,265px)}.row{padding:8px 14px;background:#0c1d2c;min-height:55px}strong{color:var(--c);font-size:19px}b{font-size:16px}.row span{margin-left:auto;display:flex;align-items:center;gap:7px}i{width:36px;height:36px;border:1px solid #8199ad;border-radius:50%;position:relative;background:#051321;margin-left:7px}i:after{content:'';position:absolute;left:9px;top:var(--y,9px);width:16px;height:16px;border-radius:100%;background:var(--c);transition:top .1s}em{font: bold 15px Arial;border:1px solid #557089;padding:5px 8px;border-radius:6px;color:#8297a9}em.on,#play{background:var(--c,#90ecdd);color:#07131f}nav{margin:12px 0}input{flex:1;min-width:100px;accent-color:#88e4da;cursor:pointer}footer a{padding:4px 8px}#stage{color:#92efe1;font-weight:bold}p{margin:6px 0} @media(max-width:660px){.row{gap:5px;padding:5px 9px}.row b{order:3;width:100%;font-size:14px}nav{gap:6px}nav button,select{padding:6px;font-size:14px}input{order:-1;flex-basis:100%}small{font-size:12px}main{margin:8px auto}}
+header{flex-wrap:wrap}.pitch{display:flex;align-items:center;gap:8px;font-size:14px;color:#cce5ed}.pitch select{color:#89f2df;cursor:pointer} @media(max-width:880px){header small{display:none}.pitch{order:2;flex-basis:100%;justify-content:flex-end}.pitch select{flex:1;max-width:260px}} @media(max-width:480px){.pitch select{max-width:none}header svg{display:none}}
+</style><main><div style="margin:10px 0 18px"><a href="index.html">查看全部 13 招立体动画 ↗</a></div>
+<header><div><small>ACE COMBAT 8　 /　过失速机动　 ·　 原创动画示意</small><h1>同样抬头，怎样变成后空翻？</h1></div><label class="pitch">俯仰<select id="pitch"><option value="reverse">反向　↑ 抬头　↓ 低头</option><option value="normal">标准　↓ 抬头　↑ 低头</option></select></label><select id="pad" aria-label="手柄"><option>PS5</option><option>Xbox</option></select></header>
+<p><span id="stage"></span>　<small>看橙色机头朝哪里，虚线是飞过的路径。</small></p>
+<section></section>
+<nav><button id="play">暂停</button><button id="reset">重播</button><button id="prev">? 一格</button><button id="next">一格 ?</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="动画进度"><select id="rate" aria-label="播放速度"><option value="1">1×</option><option value=".5">0.5×</option><option value=".25">0.25×</option></select></nav>
+<footer><span>亮色键代表按住，圆点代表左摇杆。按空格键暂停，方向键逐格看。</span><a href="https://www.youtube.com/watch?v=BWMG-fglC28" target="_blank" rel="noopener">观看实机操作 ↗</a></footer>
+<small>选用支援机动的机体，例如 F-22A。<span id="mapping"></span>已放慢并夸张显示动作，请勿照动画秒数按键。</small>
+</main><script>
+const pitch=document.querySelector('#pitch'),pitchKey='flight-lab.pitch.v1';
+const pitchSign=()=>pitch.value==='reverse'?-1:1;
+function directions(str){
+  return str.replaceAll('{up}',pitchSign()<0?'向上推杆':'向下拉杆').replaceAll('{down}',pitchSign()<0?'向下拉杆':'向上推杆')
+}
+function initPitch(update){
+  const link=document.querySelector('a[href="index.html"],a[href="flight-pair.html"]');
+  function sync(){
+    link.hash='pitch='+pitch.value;
+    document.querySelector('#mapping').textContent=directions('正飞时，{up}抬头，{down}低头。');
+    update();
+  }
+  function save(){try{localStorage.setItem(pitchKey,pitch.value)}catch{}sync()}
+  function restore(){
+    try{const saved=localStorage.getItem(pitchKey);if(saved==='normal'||saved==='reverse')pitch.value=saved}catch{}
+    sync()
+  }
+  const param=new URLSearchParams(location.hash.slice(1)).get('pitch');
+  if(param==='normal'||param==='reverse'){
+    pitch.value=param;save();
+    try{history.replaceState(history.state,'',location.href.split('#')[0])}catch{}
+  }else restore();
+  pitch.onchange=save;
+  addEventListener('storage',ev=>{if(ev.key===pitchKey)restore()});
+  addEventListener('pageshow',ev=>{if(ev.persisted)restore()})
+}
+
+const $=s=>document.querySelector(s),cl=x=>Math.min(1,Math.max(0,x)),ease=x=>cl(x)**2*(3-2*cl(x)),pi=Math.PI;
+let t=0,run=true,last=performance.now();
+const views=['眼镜蛇','后空翻'].map((title,k)=>{
+let el=document.createElement('article');el.style.setProperty('--c',k?'#ffd381':'#78e8db');el.innerHTML='<div class="row"><strong>'+title+' <small>'+(k?'KULBIT':'COBRA')+'</small></strong><b></b><span><em></em><em></em><i></i></span></div><canvas></canvas>'; $('section').append(el);return el});
+function draw(el,k){
+const cv=el.querySelector('canvas'),ctx=cv.getContext('2d'),w=cv.clientWidth,h=cv.clientHeight,d=Math.min(2,devicePixelRatio);
+if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+if(!w||!h)return;ctx.setTransform(cv.width/w,0,0,cv.height/h,0,0);ctx.clearRect(0,0,w,h);
+let color=k?'#ffd381':'#78e8db',s=Math.min(w/490,h/175),r=38*s;
+function pose(u){
+let a=ease((u-.30)/.25),b=ease((u-.55)/.29),q=pi*(.57*a+(k?1.43:-.57)*b);
+let x=w*(.12+.29*cl(u/.30)+.17*cl((u-.30)/.54)+.30*cl((u-.84)/.16));
+return [x+r*Math.sin(q),h*.71-r*(1-Math.cos(q))*(k?1:.58),q]}
+function line(x,y,X,Y,c,n=1){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=c;ctx.lineWidth=n;ctx.stroke()}
+for(let i=0;i<w;i+=40)line(i,0,i,h,'#ffffff09');
+for(let j=h*.71;j>0;j-=40)line(0,j,w,j,'#ffffff0c');
+line(0,h*.71,w,h*.71,'#ffffff24');
+for(let l=0;l<2;l++){ctx.beginPath();ctx.moveTo(0,h);for(let i=0;i<=w+4;i+=4)ctx.lineTo(i,h*(.92+.048*l+.027*Math.sin(i*.027+l)+.02*Math.cos(i*.079)+.009*Math.sin(i*.19)));ctx.lineTo(w,h);ctx.fillStyle=l?'#0b1b28':'#213f52';ctx.fill()}
+ctx.setLineDash([5,5]);ctx.beginPath();for(let i=0;i<=t*500;i++){let [X,Y]=pose(i/500);ctx.lineTo(X,Y)}ctx.lineWidth=2;ctx.strokeStyle=color;ctx.stroke();ctx.setLineDash([]);
+let [x,y,q]=pose(t);ctx.save();ctx.translate(x,y);ctx.rotate(-q);ctx.scale(s,s);
+function poly(fill,...pts){ctx.beginPath();for(let j=0;j<pts.length;j+=2)ctx.lineTo(pts[j],pts[j+1]);ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+poly('#62829c',-8,-2,-32,-17,-36,-17,-25,-1);
+poly(color,-16,-3,-34,-22,-40,-22,-36,-2);
+poly('#395c79',-14,1,-30,-13,-38,-13,-35,0);
+poly('#70d6fa',-34,-3,-51,0,-34,3);
+poly('#aec7d7',-39,-5,-29,-5,-29,5,-39,5);
+poly('#f0f8ff',-34,-6,2,-7,26,-4,46,0,20,5,-32,6);
+poly('#7797af',-34,0,44,0,18,6,-31,7);
+poly('#071d32',-1,-6,7,-13,15,-12,25,-5);
+poly('#90dbee',5,-8,10,-12,15,-11,21,-7);
+poly('#c3dcea',8,0,-27,13,-34,13,-21,0);
+poly(color,-23,2,-33,11,-40,11,-34,2);
+poly('#ff8847',28,-4,49,0,28,4);ctx.restore();
+let step=t<.18?0:t<.24?1:t<.30?2:t<.43?3:t<.46?4:t<.84?5:6;
+el.querySelector('b').textContent=directions(['减速至 500 km/h 以下','松开扳机，摇杆回中','同时按两个扳机，稍等一下','{up}到底，机头抬起','松开双扳机，保持{up}',k?'按加速，继续{up}，翻足一圈':'按加速，{down}，压回机头','摇杆回中，继续平飞'][step]);
+el.querySelectorAll('em').forEach((e,i)=>{e.textContent=($('#pad').selectedIndex?['LT','RT']:['L2','R2'])[i];e.classList.toggle('on',step===2||step===3||(i?step>=5:step===0))});
+el.querySelector('i').style.setProperty('--y',(9+pitchSign()*(step===3||step===4?10:step===5?k?10:-10:0))+'px')
+}
+function render(){views.forEach(draw);$('#stage').textContent=t<.3?'① 两架一起减速':t<.46?'② 一起抬头':t<.84?directions('③ 眼镜蛇{down}，后空翻{up}'):'④ 两架都回到水平';$('#seek').value=Math.round(t*1000);$('#play').textContent=run?'暂停':'播放'}
+function move(u,v=false){run=v;t=cl(u);render()}
+$('#play').onclick=()=>move(t===1?0:t,!run);$('#reset').onclick=()=>move(0,true);
+$('#seek').oninput=e=>move(e.target.value/1000);$('#prev').onclick=()=>move(t-.005);$('#next').onclick=()=>move(t+.005);$('#pad').onchange=render;
+onkeydown=e=>{if(['SELECT','INPUT','BUTTON'].includes(e.target.tagName))return;let f={Space:'play',ArrowLeft:'prev',ArrowRight:'next'}[e.code];if(f){e.preventDefault();$('#'+f).click()}};
+const observer=new ResizeObserver(render);
+views.forEach(el=>{const c=el.querySelector('canvas');observer.observe(c);c.addEventListener('contextrestored',render)});
+onresize=render;function frame(now){if(run){t=(t+Math.min(60,Math.max(0,now-last))*$('#rate').value/10000)%1;render()}last=now;requestAnimationFrame(frame)}initPitch(render);requestAnimationFrame(frame)
+</script></html>
+
