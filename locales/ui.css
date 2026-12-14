@@ -1,0 +1,33 @@
+#language{font:inherit;font-size:14px;border:1px solid #38716e;background:#122e3c;color:#89f2df;border-radius:8px;padding:7px 9px;cursor:pointer}
+#language:focus-visible{outline:2px solid #ffbd86}
+html:lang(ja) body,html:lang(ja) .entry .en{font-family:"Yu Gothic UI","Hiragino Sans","Meiryo",sans-serif}
+html:lang(zh-Hant) body,html:lang(zh-Hant) .entry .en{font-family:"Microsoft JhengHei","PingFang HK",sans-serif}
+html:lang(en) body,html:lang(en) .entry .en{font-family:"Segoe UI",Arial,sans-serif}
+html:lang(en) .label,html:lang(en) header small{letter-spacing:0}
+html:lang(en) #mapping{margin-left:.25em}
+header small{letter-spacing:0}
+h2{flex-wrap:wrap}
+main>div:has(#language){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.row b{flex:1;min-width:12em}
+#purposeTag,#compare{max-width:14em}
+@media(max-width:1040px){.purpose{grid-template-columns:minmax(0,1fr) auto}}
+@media(max-width:880px){header .pitch{min-width:0}#pitch{min-width:0}header:has(#language) small{display:none}}
+@media(max-width:660px){
+  .row b{flex-basis:100%}
+  header:has(#language){display:grid;grid-template-columns:1fr auto auto;gap:7px}
+  header:has(#language) svg,header:has(#language) .spacer{display:none}
+  header b{grid-column:1/3}
+  header #language{grid-column:3;justify-self:end}
+  header .link,header #pad{font-size:13px;text-align:center}
+  header .pitch{grid-column:1/-1}
+  header #pitch{max-width:none}
+  #language{font-size:13px;padding:6px}
+  #compare{max-width:12em}
+  #purposeTag{line-height:1.35}
+  .switch button{font-size:12px;white-space:normal}
+  .play button,.play select,nav button{padding:6px;font-size:13px}
+  main>div:has(#language) a{font-size:13px;padding:6px}
+  nav:has(#language) small{order:3;width:100%}
+  html:lang(ja) .legend{gap:4px;padding:5px}
+  html:lang(ja) .legend span:before{margin-right:2px}
+}

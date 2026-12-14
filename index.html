@@ -13,13 +13,15 @@ header{flex-wrap:wrap}.pitch{display:flex;align-items:center;gap:8px;font-size:1
 #compare{font-size:13px;color:#b5f5ec;border-color:#34606a;background:#143946}
 #compare:hover{background:#225566}
 #effect{font-size:14px;color:#b9d7ec;line-height:1.5;margin-top:2px}
-#effect:before{content:'目的　';color:var(--b);font-weight:bold}
+#effect:before{content:attr(data-label);margin-right:.65em;color:var(--b);font-weight:bold}
 .line>div:first-child{flex:1;min-width:0}
 .entry .en{color:#a9c8cf;font:12px/1.5 "Microsoft YaHei",sans-serif}
 .entry.active .en{color:#8cead6}
 @media(max-width:1040px){.purpose{grid-template-columns:1fr auto;gap:5px;padding:9px 12px}#purposeTag small{display:inline;margin-right:8px}#caseText{grid-column:1/-1;grid-row:2;border:0;padding:0;font-size:14px}#effect{font-size:13px}#compare{font-size:12px;padding:4px 7px}}
 @media(max-width:600px){.switch button{padding:5px 2px;white-space:nowrap}.switch button:last-child{flex:1.45}.line{display:grid;grid-template-columns:minmax(0,1fr) auto}.line>div:first-child{display:contents}.line #keys{grid-area:1/2/3/3}.line #action{grid-row:2}.line #effect{grid-column:1/-1}#purposeTag{font-size:14px}#purposeTag small{display:none}.legend{font-size:10px}.entry .en{font-size:11px}}
 </style>
+<link rel="stylesheet" href="locales/ui.css">
+
 <main>
 <header><svg viewBox="0 0 40 40" fill="#67e5cf"><path d="M3 25L37 3 24 37 18 24 31 10 14 22Z"/></svg><b>飞行动作图解</b><small>空战奇兵8 希孚之翼　/　宇间格物</small><div class="spacer"></div><a class="link" href="demo.html">24 秒演示</a><a class="link" href="flight-pair.html">双机对照</a><label class="pitch">俯仰<select id="pitch"><option value="reverse">反向　↑ 抬头　↓ 低头</option><option value="normal">标准　↓ 抬头　↑ 低头</option></select></label><select id="pad" aria-label="手柄"><option>PS5</option><option>Xbox</option></select></header>
 <section><aside></aside><div>
@@ -35,51 +37,29 @@ header{flex-wrap:wrap}.pitch{display:flex;align-items:center;gap:8px;font-size:1
 <p>亮起的键代表按住，圆点是左摇杆。采用 Expert 操控。<span id="mapping"></span>图中只标主要输入，微调及动作时间依机型而变。连播会从当前一招开始循环全部 13 招。</p>
 <p>PSM 是过失速机动的统称。500 km/h 以下是游戏攻略的触发提示，并非真机的失速速度。现实失速取决于迎角等因素。动画以原创机体及简化路径解释动作，箭头只表示方向，距离、速度及时间均不按比例。现实部分只解释用途和物理限制，不作飞行训练。</p>
 <p>「基本操控」按官方 Expert 操作原理组合，并非游戏另设的招式。「攻略示范」有第 8 代操作资料。「玩家变化」及「概念示意」会标明未确认的细节。来源可在每招下方开启。</p>
-</details></div></section></main><script>
-const pitch=document.querySelector('#pitch'),pitchKey='flight-lab.pitch.v1';
-const pitchSign=()=>pitch.value==='reverse'?-1:1;
-function directions(str){
-  return str.replaceAll('{up}',pitchSign()<0?'向上推杆':'向下拉杆').replaceAll('{down}',pitchSign()<0?'向下拉杆':'向上推杆')
-}
-function initPitch(update){
-  const link=document.querySelector('a[href="index.html"],a[href="flight-pair.html"]');
-  function sync(){
-    link.hash='pitch='+pitch.value;
-    document.querySelector('#mapping').textContent=directions('正飞时，{up}抬头，{down}低头。');
-    update();
-  }
-  function save(){try{localStorage.setItem(pitchKey,pitch.value)}catch{}sync()}
-  function restore(){
-    try{const saved=localStorage.getItem(pitchKey);if(saved==='normal'||saved==='reverse')pitch.value=saved}catch{}
-    sync()
-  }
-  const param=new URLSearchParams(location.hash.slice(1)).get('pitch');
-  if(param==='normal'||param==='reverse'){
-    pitch.value=param;save();
-    try{history.replaceState(history.state,'',location.href.split('#')[0])}catch{}
-  }else restore();
-  pitch.onchange=save;
-  addEventListener('storage',ev=>{if(ev.key===pitchKey)restore()});
-  addEventListener('pageshow',ev=>{if(ev.persisted)restore()})
-}
-
+</details></div></section></main>
+<script src="locales/ui.js"></script>
+<script src="locales/pitch.js"></script>
+<script src="locales/zh-CN.js"></script>
+<script src="locales/zh-Hant.js"></script>
+<script src="locales/ja.js"></script>
+<script src="locales/en.js"></script>
+<script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],P=Math.PI,S=Math.sin,C=Math.cos,cl=x=>Math.min(1,Math.max(0,x)),u=(t,a,b)=>cl((t-a)/(b-a)),e=(t,a,b)=>{let x=u(t,a,b);return x*x*(3-2*x)};
-const common='Expert 操控，选支持 PSM 的机体，例如 F-22A。减至 500 km/h 以下，摇杆回中，松开扳机，再同按两个扳机，稍后{up}。';
-const start=[[0,'减至 500 km/h 以下','l'],[.15,'松开扳机，左摇杆回中'],[.21,'同时按两个扳机','lr'],[.27,'{up}，留意机头抬起','lrd'],[.36,'松开两个扳机，保持{up}','d']];
-const data=[
-['副翼滚转','Aileron roll','看机翼转一圈，机身中心仍大致直行。','姿态调整','改变倾侧角能改变升力方向。完整滚一圈又回到原姿态，本身不会令飞机掉头。','要有足够的滚转操控能力和高度余量。滚到倒置期间，机翼向上承托的能力会改变。','练习控制倾侧角。游戏中想精准停在侧飞或倒飞，可先练四分之一圈、半圈。','Expert 模式，预留空间。只推左右，不要同时大幅移动俯仰轴，否则航迹也会弯。',[[0,'平飞，先看两边翼尖'],[.18,'左摇杆向右，机翼开始滚转','>'],[.5,'经过倒飞，继续向右','>'],[.82,'机翼回正，摇杆回中']]],
-['倒飞','Inverted flight','留意座舱由上移到下，机头仍向前。','姿态过渡','常见于垂直翻转的中间阶段，也用来训练空间感。单独倒飞不会令航向反转。','持续倒飞受负过载限制、供油及润滑设计影响。能短暂倒置不等于可以长时间维持。','看懂画面倒转后的操作方向，方便接下半个筋斗。','Expert 模式。滚半圈后先放开左右输入，留意高度。倒置时{up}会令机头朝地面转。',[[0,'平飞'],[.12,'向右滚半圈','>'],[.35,'回中，保持倒置，留意高度'],[.68,'再滚半圈','>'],[.9,'回到正飞']]],
-['刀锋飞行','Knife-edge','两翼一上一下，机身像刀片般侧着飞。','特技展示','适合展示侧向控制。短暂侧倾是常见过渡姿态，长时间侧飞主要见于特技表演。','翼面近乎垂直时，升力主要指向侧面。要维持高度，需要足够的机身侧力及方向控制能力。','练习令机翼停在指定角度，分辨滚转与转弯。侧飞时再{up}，航向就会明显改变。','Expert 模式。滚至约 90° 后回中，按高度变化微调偏航。游戏未必能长时间维持等高。',[[0,'平飞'],[.12,'向右滚四分之一圈','>'],[.32,'回中，观察机翼是否垂直'],[.7,'反向滚回水平','<'],[.9,'恢复平飞']]],
-['桶滚','Barrel roll','机身也在绕圈。切到后方，对比副翼滚转。','复合机动','同时改变姿态和空间位置，绕着一条假想轴线前进。可用来理解路程和前进速度的差别。','要有足够速度及上下、左右空间。滚转和俯仰不协调，出圈高度容易偏离。','想继续往前，但同时改变高度与横向位置时可以试。只做副翼滚转不会有同样效果。','Expert 模式。先轻轻{up}抬头，再加入横向输入。看翼尖烟线，按机型调整摇杆幅度。',[[0,'平飞，想像前方有一个大圆筒'],[.12,'轻轻{up}，开始爬升','d'],[.2,'向右滚转，同时{up}','>d'],[.51,'保持{up}和右滚，越过最高点','>d'],[.82,'收小滚转，{up}至水平','d'],[.9,'回到原来高度附近']]],
-['殷麦曼回旋','Immelmann','先往上画半圆，再把机翼翻正。出口比入口高。','向上掉头','把部分速度换成高度，同时反转航向。这里示范现代特技飞行的殷麦曼。','上升段消耗速度，顶部还要保有操控能力。需要足够的起始能量和上方空间。','适合想掉头兼爬高的情况。机速已很低时，顶部容易失速，转不完整。','Expert 模式，先有足够速度。到顶部看见地平线倒置、航向相反时，才开始半滚。',[[0,'保持速度，留出上方空间','r'],[.15,'{up}，画上半个筋斗','rd'],[.65,'顶部倒飞，向右滚半圈','>'],[.87,'回正后向相反方向飞']]],
-['破 S','Split-S','先翻到机腹朝天，才往下画半圆。出口更低。','向下掉头','用高度换速度并反转航向。与殷麦曼的主要区别是高度及速度的变化相反。','需要足够的离地高度和下方净空。下降会增速，拉平时的负荷和所需空间也可能增加。','想回头并降低高度时使用。低空或山谷内最易出现未拉平已撞地的情况。','Expert 模式，先看地形和高度。完成半滚才{up}，速度过高时预留更多转弯空间。',[[0,'确认下方空间'],[.1,'向右滚至倒飞','>'],[.32,'停止滚转，{up}','d'],[.57,'机头朝下，继续{up}至水平','d'],[.84,'降低高度，反方向飞出']]],
-['High-G 急转','High-G turn','从上面看航迹弯成半圆。机翼先倾侧，机头才转。','改变航向','较大的负荷可以令航迹更快弯曲，但阻力和身体负担也会增加。能短暂做到，不代表能一直维持。','受速度、升力、结构负荷和人体耐受程度限制。速度过低可能先达到失速边界。','当一般转向太慢，可短暂加快转向。长按容易掉速，各机型的效果有差异。','以 Expert 及默认双扳机设定示范。已有转向输入时同按加减速，留意速度下降。这里示范半圈，不用每次转足 180°。',[[0,'保持机速'],[.06,'先向右倾侧','>'],[.18,'{up}，同按两个扳机','lrd'],[.68,'松开减速，保持{up}','rd'],[.82,'向左滚回水平，恢复速度','r<'],[.95,'平飞','r']]],
-['眼镜蛇','Cobra','机头突然朝天，飞机仍向前滑。看机头怎样回落。','高迎角展示','机身朝向短暂偏离原本的飞行方向，阻力大增，速度下降。主要展示高迎角控制，没有把航向反转。','需要能在极高迎角下维持或恢复控制的机体。失速后控制能力和恢复余量因设计而异。','短暂大幅抬头及减速，之后仍沿原方向前进。若需要持续赶路，重新加速会花时间。',common+' 抬头后重新加速并{down}。',[...start,[.48,'按加速，{down}压回机头','rf'],[.75,'机头回平，继续加速','r']]],
-['库尔比特','Kulbit','开头像眼镜蛇，区别在于机头继续向后翻足一圈。','高迎角展示','在很小的空间完成俯仰翻转，展示低速时改变机头指向的能力。整圈后航向大致不变，速度却会减少。','需要特殊的高迎角控制能力，部分机型依靠推力矢量及飞控辅助。普通筋斗的半径通常大得多。','练习低速大幅改变机头方向，完整一圈后可朝原方向飞出。翻转期间位移有限，结束时机速低。',common+' 抬头后重新加速，继续{up}。',[...start,[.45,'重新加速，继续{up}','rd'],[.58,'经过倒置，保持{up}','rd'],[.82,'回到水平，松杆加速','r']]],
-['侧向滑移','Knife-edge slide','由上面看，机头朝侧边，飞机仍然往原方向滑。','姿态与航迹','这里展示机头偏离航迹的现象。侧滑增加阻力和侧向负荷，不能把游戏中的长时间漂移当作真机的常规能力。','大侧滑下的方向稳定性及控制能力受机体设计限制。普通刀锋飞行只要求机翼竖起，两者不同。','利用 PSM 的滑行阶段观察机头和惯性方向分离。适合练习侧向改变姿态，滑行时不能立即改变整条航迹。','选能做完整 PSM 的机型，低于 500 km/h，先侧倾、回中，再尝试双扳机后{up}。这是玩家延伸玩法，侧滑角度及保持时间未有统一数值。',[[0,'减速，准备侧倾','l'],[.09,'向右滚至侧飞','>'],[.25,'回中，留意机翼垂直'],[.29,'同按两个扳机','lr'],[.34,'在侧飞姿态{up}','d'],[.5,'看两支箭头分开'],[.67,'让机头回到航迹方向'],[.8,'回正，恢复速度','r<'],[.94,'平飞','r']]],
-['钟形机动','Bell','看机头竖起，再向另一侧落下。换俯视看出口方向。','特技展示','展示低速时机头摆动和姿态恢复。这里采用玩家所称的 Bell 变化，与特技比赛中垂直倒滑的尾滑动作有区别。','需要有足够的低速控制能力和恢复空间。极低速度下，传统控制面的效果会减弱。','分辨它和眼镜蛇的方法是看出口。机头向侧面偏转后，飞机沿不同方向离开。','以具备完整 PSM 能力的机型为前提。由低速 PSM 抬头，接近直立时加入偏航。未核实各机型能重现的扳机时序，后段只示意姿态。',[...start,[.46,'机头接近直立，观察侧向偏转'],[.63,'机头落向另一边'],[.82,'沿新方向离开']]],
-['连续 PSM','Chained PSM','看两次抬头之间的短暂回正，对比一整圈后空翻。','游戏延伸','连续触发是玩家对游戏输入的称呼。真机每次大幅改变迎角都会改变速度与控制余量，没有固定的重置按键。','能否再次大幅改变姿态取决于当时的速度、高度和飞控限制。动画不代表真机能无限循环。','练习退出一次 PSM 后再进入。图中用两次短抬头分解节奏，并非每种连招都要回平。','先掌握单次 PSM。每次再试前都要确认支持机型、速度仍在触发范围、操作已回中。连招间隔属玩家经验，无固定秒数。',[[0,'减速至触发范围','l'],[.1,'回中'],[.14,'同按双扳机','lr'],[.18,'第一次{up}抬头','d'],[.31,'{down}，结束第一次','f'],[.46,'回中，重新确认速度'],[.53,'再按双扳机','lr'],[.57,'第二次{up}抬头','d'],[.72,'{down}，机头回落','f'],[.88,'平飞加速','r']]],
-['落叶飘','Falling leaf','留意机身中心持续下降，两边机翼交替下沉。','失速训练','这里指失速训练中的落叶飘。它展示失速后的翼落与方向控制，重点是辨认失速状态，并非快速转向。','涉及持续失速及高度损失，可能进入旋转。只适用于合适的训练机种和受监督的训练环境。','用来分辨高度下降与单纯左右滚转。未找到第 8 代稳定重现真实落叶飘的可靠示范。','未确认有专用触发条件。动画只展示外观，不提供猜测按键。左右摇杆反覆摆动，只能模仿外形。',[[0,'机头略高，航迹开始向下'],[.19,'一边机翼下沉'],[.37,'左右交替，持续损失高度'],[.78,'摆幅减少，航迹逐渐拉平']]]
+const timings=[
+  {"compare":3,"steps":[[0,""],[0.18,">"],[0.5,">"],[0.82,""]]},
+  {"compare":5,"steps":[[0,""],[0.12,">"],[0.35,""],[0.68,">"],[0.9,""]]},
+  {"compare":6,"steps":[[0,""],[0.12,">"],[0.32,""],[0.7,"<"],[0.9,""]]},
+  {"compare":0,"steps":[[0,""],[0.12,"d"],[0.2,">d"],[0.51,">d"],[0.82,"d"],[0.9,""]]},
+  {"compare":5,"steps":[[0,"r"],[0.15,"rd"],[0.65,">"],[0.87,""]]},
+  {"compare":4,"steps":[[0,""],[0.1,">"],[0.32,"d"],[0.57,"d"],[0.84,""]]},
+  {"compare":4,"steps":[[0,""],[0.06,">"],[0.18,"lrd"],[0.68,"rd"],[0.82,"r<"],[0.95,"r"]]},
+  {"compare":8,"steps":[[0,"l"],[0.15,""],[0.21,"lr"],[0.27,"lrd"],[0.36,"d"],[0.48,"rf"],[0.75,"r"]]},
+  {"compare":4,"steps":[[0,"l"],[0.15,""],[0.21,"lr"],[0.27,"lrd"],[0.36,"d"],[0.45,"rd"],[0.58,"rd"],[0.82,"r"]]},
+  {"compare":6,"steps":[[0,"l"],[0.09,">"],[0.25,""],[0.29,"lr"],[0.34,"d"],[0.5,""],[0.67,""],[0.8,"r<"],[0.94,"r"]]},
+  {"compare":7,"steps":[[0,"l"],[0.15,""],[0.21,"lr"],[0.27,"lrd"],[0.36,"d"],[0.46,""],[0.63,""],[0.82,""]]},
+  {"compare":6,"steps":[[0,"l"],[0.1,""],[0.14,"lr"],[0.18,"d"],[0.31,"f"],[0.46,""],[0.53,"lr"],[0.57,"d"],[0.72,"f"],[0.88,"r"]]},
+  {"compare":0,"steps":[[0,""],[0.19,""],[0.37,""],[0.78,""]]}
 ];
 const add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(v,n)=>v.map(x=>x*n),sub=(a,b)=>add(a,mul(b,-1)),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),unit=v=>mul(v,1/(Math.hypot(...v)||1));
 let id=7,t=0,running=true,auto=false,view=0,az=0,el=0,route=[],tips=[],scale,cx,cy,W,H;
@@ -169,49 +149,6 @@ arrow(px(add(s.pos,mul(s.f,1.25))),px(add(s.pos,mul(s.f,1.98))),'#ffab50');
 let start=add(s.pos,[0,-.43,0]);arrow(px(start),px(add(start,mul(v,1.68))),'#64ffe0');
 }
 // Game scenarios are examples, separate from the real-flight descriptions.
-const uses=[
-['转向准备','目标在画面左边或右边？先把机翼倾向那一侧，再转过去。只滚一圈仍沿原路飞，不能靠这一下闪开。',3,'比较桶滚',
- ['先看机身中心。','改变下一次转弯的方向。','示范完整一圈，实际转向只需滚到合适角度。','留意航迹几乎没变。']],
-['衔接动作','想往下掉头时，倒飞是破 S 的前半段。只飞到机腹朝天，还未甩开后方的飞机。',5,'接破 S',
- ['先分辨座舱与机腹。','把座舱转向地面。','这时才可以接向下的半圈。','这次只示范姿态，所以直接滚正。','航向与开始时相同。']],
-['转向准备','想向侧面急转时，先把机翼竖起，下一步抬头就会转往侧面。一直侧飞只是在保持姿态。',6,'接急转',
- ['先看正飞时机翼的位置。','令机翼接近垂直。','此时抬头才会明显转向。','这次只示范侧飞，直接滚正。','航向大致不变。']],
-['闪避移位','想离开原本的直线，又想继续往前？桶滚会令整架机向上、向旁移。能否避开要看相对位置，并无无敌时间。',0,'比较副翼滚转',
- ['先认清原本的直线。','离开原来高度。','一边前进，一边向旁边移。','绕过原本的直线，开始下降。','收回高度差。','回到原来附近，仍向前飞。']],
-['掉头再追','刚和对方迎面擦过，对方已飞到身后？有速度又想爬高，就向上掉头 180°，回头再追。',5,'比较向下掉头',
- ['留足速度，才能爬到半圈顶部。','把向前的速度换成高度，逐渐转向身后。','机头已经反向。这半滚只是把机翼翻正。','现在飞得更高，朝刚才身后的方向追去。']],
-['掉头再追','对方到了身后而且比你低？下方有足够空间才用破 S，掉头之余还可下降加速。贴地时不要用。',4,'比较向上掉头',
- ['先确保有高度完成下半圈。','让接下来的抬头动作把机头带向地面。','利用下降加速，逐渐转向身后。','转完余下半圈，避免继续往地面飞。','已反向并降低高度，适合接着追。']],
-['追击或闪避','追击时，对方转得比你快，可用急转跟上。想闪避时，目的是尽快离开原航线，不用转足半圈。',4,'比较爬升掉头',
- ['先留足速度，避免急转后太慢。','选定转弯方向。','让机头更快转过去。','已转到想要的方向就可结束，避免继续掉速。','停止急转，恢复速度。','动画示范半圈，实际按需要转向。']],
-['摆脱尾追','对方已紧贴你身后，而且越追越近？突然减速，有机会让对方冲过头。对方仍远时，你只会白白掉速。',8,'比较后空翻',
- ['先进入游戏的低速触发范围。','让下一次输入可被辨认。','准备进入过失速动作。','机头竖起，但飞机仍向前滑。','大幅减慢前进速度，后机才有可能超前。','压回机头，避免继续翻成后空翻。','恢复速度，再看对方有否超前。']],
-['近距离换位','想急减速又想让机头短暂朝后，可以试这招。完整翻一圈会朝原方向飞出，想回头追就选殷麦曼。',4,'改看掉头',
- ['先进入游戏的低速触发范围。','准备重新输入。','准备进入过失速动作。','开始急速抬头。','前进速度下降。','继续翻过直立位置。','机头短暂向后，接着会转回前方。','最后仍向原方向飞，并没有掉头。']],
-['侧看与转向','对方从旁边掠过时，可练习先把机头转向侧面。机身仍沿原路滑，想真正移开位置就要改变航迹。',6,'比较急转',
- ['进入低速范围。','把抬头方向转向侧边。','准备新的输入。','尝试触发过失速。','让机头朝侧面摆。','留意前进方向仍未跟上。','收回偏转角度。','机翼回正，重新加速。','准备下一次转向。']],
-['低速换向','想在很低的速度下换个方向飞出，可观察这招。与眼镜蛇相比，重点是最后飞向另一边。属玩家变化。',7,'比较眼镜蛇',
- ['先减至触发范围。','准备新输入。','准备过失速。','把机头带向上方。','接近直立。','决定接下来朝哪边离开。','观察机头与航迹的差别。','出口方向已改变。']],
-['花式连招','练习连续改变机头方向。每次都会耗掉速度，日常追击用普通转向或短暂急转更直接。',6,'改看急转',
- ['准备第一次动作。','重设输入。','尝试触发。','机头第一次离开航迹。','先结束第一段。','确认可以再做一次。','开始第二段。','再改变一次机头方向。','结束连招。','恢复前进速度。']],
-['失速辨认','左右摇晃兼持续损失高度，是这里要认出的现象。没有可靠资料证明它是第 8 代的闪避或追击招式。',0,'比较滚转',
- ['看机头和下降方向的差别。','留意其中一边翼尖下沉。','机翼轮流下沉，机身也在损失高度。','观察下降趋势何时减弱。']]
-];
-const lessons=[
-['实用的是迅速改变倾侧角。若只绕机身轴转一圈，飞行位置变化很小。','切后方，盯住机身中心。即使两边翼尖绕圈，中心也应保持在原位附近。'],
-['倒置的价值在于衔接下一段航迹。维持倒飞本身不会带来速度或高度优势。','先试稳定停在倒置姿态，然后比较第 06 招{up}后会发生什么。'],
-['短暂侧倾有助选择转弯方向。长时间维持刀锋姿态，多数只会增加阻力和操作负担。','试着保持机翼竖直，再看第 10 招。真正出现滑移时，两支箭头会分开。'],
-['可以在保持大致前进方向的同时改变相对位置。代价是航程较长，亦需要立体空间。','用后方视角比较第 01 招。这次绕圈的是整架飞机，不能只看翼尖。'],
-['适合从能量角度理解向上转向。取得较高位置的代价是离开时速度可能较低。','若到顶前已明显失速，先恢复速度再试。看最后机头是否反向、机翼是否水平。'],
-['下降能协助恢复速度，但牺牲高度。地形限制往往比滚转速度更重要。','先在开阔的高空模拟。若翻完仍向地面俯冲，留意是否太早让摇杆回中。'],
-['短时间改变飞行方向有实际价值。若速度因阻力下降，下一次转向可用的余量也会缩小。','固定同一架机，比较普通转弯与急转后的速度。不要只比较用了多少秒。'],
-['能短暂改变与其他飞机的相对前后位置，但动作后速度低，未必有利。它不等于空中煞停。','可在游戏中观察两架机前后距离怎样改变。要完成这一招，见机头竖起后就要压回。'],
-['翻过倒置时机头短暂朝后，飞机仍有原来的惯性。完整一圈主要展示操控能力，并不等于掉头。','看到机腹翻上去后仍保持{up}，留意最后绿箭头的方向。真正要掉头可比较第 05、06 招。'],
-['短暂改变机身指向与真正改变移动方向是两件事。大幅侧滑会消耗速度。','切俯视，看滑行时机头向侧面，路径却未有同幅度转弯。'],
-['主要是低速控制展示。接近直立时向前速度小，恢复正常飞行需要空间。','先用侧面看抬头，再切俯视看离开方向。不要把机头短暂上仰当成已完成。'],
-['没有与游戏按键连招一一对应的真实战术。反覆损失速度会令可用的操控余量改变。','第二次没有反应，先分开练两次单招，留意回中和速度条件。'],
-['价值主要在辨认失速和失控趋势。高度持续流失，不能当作常规转向方式。','看翼尖轮流下沉，并对照背景高度线。这一页只练辨认动作。']
-];
 const refs=[
 ['特技动作图例 · IAC','https://www.iac.org/aerobatic-figures'],
 ['Expert 操控 · 官方','https://en.bandainamcoent.eu/ace-combat/news/how-choose-your-difficulty-ace-combat-8-wings-of-theve'],
@@ -226,42 +163,71 @@ const refs=[
 ['刀锋飞行 · IAC','https://www.iac.org/sites/default/files/International%20Aerobatic%20Club%20-%20e-Booklet%20-%20Learn%20to%20Turn%20-%20stowell%20Aug2021%20%281%29.pdf#page=86'],
 ['键盘示范 · 2:02','https://www.youtube.com/watch?v=BWMG-fglC28&t=122s']
 ];
+let data;
+function loadMoves(){
+data=window.flightMoves[lang];
+$('aside').replaceChildren();
+$('#list').replaceChildren();
+$('#effect').dataset.label=tr('目的');
 data.forEach((r,i)=>{
 let label={0:'01　姿态控制',3:'02　改变航迹',7:'03　过失速机动 PSM',9:'04　延伸与辨认'}[i];
-if(label)$('aside').insertAdjacentHTML('beforeend','<span class="label">'+label+'</span>');
-let b=document.createElement('button');b.className='entry';let num=String(i+1).padStart(2,'0');b.innerHTML='<span class="num">'+num+'</span><span><b>'+r[0]+'</b><span class="en">'+uses[i][0]+'</span></span>';b.onclick=()=>select(i);$('aside').append(b);$('#list').add(new Option(num+'　'+r[0]+' · '+uses[i][0],i))
+if(label)$('aside').insertAdjacentHTML('beforeend','<span class="label">'+tr(label)+'</span>');
+let b=document.createElement('button');b.className='entry';let num=String(i+1).padStart(2,'0');b.innerHTML='<span class="num">'+num+'</span><span><b>'+r.name+'</b><span class="en">'+r.use+'</span></span>';b.onclick=()=>select(i);$('aside').append(b);$('#list').add(new Option(num+'　'+r.name+' · '+r.use,i))
 });
+}
+loadMoves();
 function camera(j){
 view=j;[az,el]=[presets[id],[0,0],[P/2,0],[0,P/2],presets[id]][j];$$('.switch button').forEach((b,i)=>b.classList.toggle('on',i===j));fit();draw()
 }
 function updateInstructions(){
-const d=data[id];
-$('#trade').innerHTML='<b>实际取舍</b>'+lessons[id][0];$('#try').innerHTML='<b>练习重点</b>'+directions(lessons[id][1]);
-$('#phases').replaceChildren();d[8].forEach(([start,msg],i)=>{const q=document.createElement('button');q.textContent=String(i+1).padStart(2,'0');q.title=directions(msg);q.setAttribute('aria-label','跳至步骤 '+(i+1)+' '+q.title);q.onclick=()=>move((start+(d[8][i+1]?.[0]??1))/2);$('#phases').append(q)});
-let tags=[d[3],id<6?'基本操控':id<9?'攻略示范':id===12?'未确认可重现':'玩家变化'];
-$$('article small').forEach((b,i)=>b.textContent=tags[i]);$$('article p').forEach((p,j)=>p.innerHTML='<b>'+['用途','条件','用途','操作'][j]+'</b>'+directions(d[j+4]));
+  const d=data[id];
+  $('#trade').innerHTML='<b>'+tr('实际取舍')+'</b>'+d.trade;
+  $('#try').innerHTML='<b>'+tr('练习重点')+'</b>'+directions(d.tip);
+  $('#phases').replaceChildren();
+  const steps=timings[id].steps;
+  steps.forEach(([start],i)=>{
+    const q=document.createElement('button');
+    q.textContent=String(i+1).padStart(2,'0');
+    q.title=directions(d.steps[i]);
+    q.setAttribute('aria-label',tr('跳至步骤')+' '+(i+1)+' '+q.title);
+    q.onclick=()=>move((start+(steps[i+1]?.[0]??1))/2);
+    $('#phases').append(q);
+  });
+  const tags=[d.tag,tr(id<6?'基本操控':id<9?'攻略示范':id===12?'未确认可重现':'玩家变化')];
+  $$('article small').forEach((b,i)=>b.textContent=tags[i]);
+  const notes=[d.real,d.limits,d.game,d.controls];
+  $$('article p').forEach((p,j)=>p.innerHTML='<b>'+tr(['用途','条件','用途','操作'][j])+'</b>'+directions(notes[j]));
 }
+function showMove(){
+  const d=data[id];
+  $('#list').value=id;
+  $$('.entry').forEach((el,n)=>el.classList.toggle('active',id===n));
+  $('h1').innerHTML=d.name+(lang==='en'?'':' <small>'+window.flightMoves.en[id].name+'</small>');
+  $('#hint').textContent=d.hint;
+  $('#purposeTag span').textContent=d.use;
+  $('#caseText').textContent=d.scenario;
+  $('#compare').textContent=d.compare+' →';
+  $('#compare').onclick=()=>select(timings[id].compare);
+  updateInstructions();
+  const links=id===12?[8]:id>=9?[2,7,6]:id>=7?[2,3,id===7?4:5,11]:id===6?[1,9]:id===2?[10,1]:[0,1];
+  $('#refs').innerHTML=links.map(x=>'<a target="_blank" rel="noopener" href="'+refs[x][1]+'">'+tr(refs[x][0])+'</a>').join('　');
+}
+addEventListener('flightlanguage',()=>{loadMoves();showMove()});
 function select(i){
-id=(i+13)%13;t=0;running=true;let d=data[id];$('#list').value=id;$$('.entry').forEach((el,n)=>el.classList.toggle('active',id===n));
-$('h1').innerHTML=d[0]+' <small>'+d[1]+'</small>';$('#hint').textContent=d[2];
-const [tag,example,target,caption]=uses[id];
-$('#purposeTag span').textContent=tag;$('#caseText').textContent=example;
-$('#compare').textContent=caption+' →';$('#compare').onclick=()=>select(target);
-updateInstructions();
-let links=id===12?[8]:id>=9?[2,7,6]:id>=7?[2,3,id===7?4:5,11]:id===6?[1,9]:id===2?[10,1]:[0,1];
-$('#refs').innerHTML=links.map(x=>'<a target="_blank" rel="noopener" href="'+refs[x][1]+'">'+refs[x][0]+'</a>').join('　');
+id=(i+data.length)%data.length;t=0;running=true;
+showMove();
 let frames=Array.from({length:241},(_,i)=>state(i/240));route=frames.map(s=>s.pos);tips=[-1,1].map(k=>frames.map(s=>s.world([-.83,0,1.3*k])));
 camera(view===4?4:0);render();
 }
 function render(){
-let steps=data[id][8],j=steps.findLastIndex(q=>q[0]<=t),[time,msg,keys='']=steps[j];
-$$('#phases button').forEach((b,i)=>b.classList.toggle('hot',j===i));$('#phase').textContent='步骤 '+(j+1)+' / '+steps.length;$('#action').textContent=directions(msg);$('#effect').textContent=uses[id][4][j];
+const steps=timings[id].steps,j=steps.findLastIndex(q=>q[0]<=t),keys=steps[j][1],msg=data[id].steps[j];
+$$('#phases button').forEach((b,i)=>b.classList.toggle('hot',j===i));$('#phase').textContent=tr('步骤')+' '+(j+1)+' / '+steps.length;$('#action').textContent=directions(msg);$('#effect').textContent=data[id].effects[j];
 let hide=id===12||id===10&&j>=5||id===9&&(j===5||j===6);
 $('#keys').style.display=hide?'none':'flex';
 $$('em').forEach((em,i)=>{em.textContent=($('#pad').selectedIndex?['LT','RT']:['L2','R2'])[i];em.classList.toggle('lit',keys.includes(i?'r':'l'))});
 let dx=keys.includes('>')?1:keys.includes('<')?-1:0,dy=keys.includes('d')?1:keys.includes('f')?-1:0,m=dx&&dy?9:12;
 $('#dot').style.transform='translate('+dx*m+'px,'+dy*m*pitchSign()+'px)';
-$('#seek').value=Math.round(1000*t);$('#percent').textContent=Math.round(t*100)+'%';$('#play').textContent=running?'暂停':'播放';draw()
+$('#seek').value=Math.round(1000*t);$('#percent').textContent=Math.round(t*100)+'%';$('#play').textContent=tr(running?'暂停':'播放');draw()
 }
 function move(v,run=false){t=cl(v);running=run;render()}
 $('#list').onchange=ev=>select(+ev.target.value);$('#left').onclick=()=>select(id-1);$('#right').onclick=()=>select(id+1);
