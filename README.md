@@ -4,7 +4,7 @@
 
 # 《空战奇兵8 希孚之翼》飞行动作图解
 
-**[打开互动网页 ↗](https://dddddassas.github.io/ac8-flight/)**　 ·　 [看 24 秒演示](https://dddddassas.github.io/ac8-flight/demo.html)　 ·　 [双机对照](https://dddddassas.github.io/ac8-flight/flight-pair.html)　 ·　 [下载视频](https://dddddassas.github.io/ac8-flight/demo.mp4)
+**[打开互动网页 ↗](https://dddddassas.github.io/ac8-flight/)**　 ·　 [下载视频](https://dddddassas.github.io/ac8-flight/demo.mp4)
 
 我一开始就想问问，玩《皇牌空战8》有什么好用的技巧？
 
