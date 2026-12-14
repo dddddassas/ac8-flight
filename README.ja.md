@@ -4,7 +4,7 @@
 
 # 『エースコンバット8 ウイングス・オブ・シーヴ』飛行マニューバ図解
 
-**[ブラウザで試す ↗](https://dddddassas.github.io/ac8-flight/)**　 ·　 [24秒の動画を見る](https://dddddassas.github.io/ac8-flight/demo.html)　 ·　 [2機を見比べる](https://dddddassas.github.io/ac8-flight/flight-pair.html)　 ·　 [動画を保存](https://dddddassas.github.io/ac8-flight/demo.mp4)
+**[ブラウザで試す ↗](https://dddddassas.github.io/ac8-flight/)**　 ·　 [動画を保存](https://dddddassas.github.io/ac8-flight/demo.mp4)
 
 『エースコンバット8 ウイングス・オブ・シーヴ』を遊んでいて、チュートリアルに出てこない飛び方を知りたくなった。
 
