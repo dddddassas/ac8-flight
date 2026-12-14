@@ -4,7 +4,7 @@
 
 # 《空戰奇兵8 希孚之翼》飛行動作圖解
 
-**[打開互動網頁 ↗](https://dddddassas.github.io/ac8-flight/)**　 ·　 [看 24 秒示範](https://dddddassas.github.io/ac8-flight/demo.html)　 ·　 [雙機對照](https://dddddassas.github.io/ac8-flight/flight-pair.html)　 ·　 [下載影片](https://dddddassas.github.io/ac8-flight/demo.mp4)
+**[打開互動網頁 ↗](https://dddddassas.github.io/ac8-flight/)**　 ·　 [下載影片](https://dddddassas.github.io/ac8-flight/demo.mp4)
 
 玩《空戰奇兵8 希孚之翼》時，我本來只想問問 Codex，還有甚麼動作是教學沒提過的。
 
